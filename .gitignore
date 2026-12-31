@@ -1,0 +1,22 @@
+node_modules/
+/dist/
+/main.js
+*.map
+*.zip
+*.log
+coverage/
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+.obsidian/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local research records and the opt-in vault scanner stay outside this project.
+/测试记录.md
+/tests/库覆盖.md
+/tests/vault-coverage.cjs

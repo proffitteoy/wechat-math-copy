@@ -1,0 +1,9 @@
+{
+  "id": "wechat-math-copy",
+  "name": "WeChat Math Copy",
+  "version": "0.1.2",
+  "minAppVersion": "1.16.2",
+  "description": "Preview notes locally and copy them as rich text for WeChat Official Accounts, with TeX formulas rendered as PNG or SVG.",
+  "author": "proffitteoy",
+  "isDesktopOnly": true
+}
