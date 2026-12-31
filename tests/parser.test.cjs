@@ -1,6 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { parse, paragraphContent } = require('../src/parse')
+const { createTypesetter, viewport } = require('../src/math')
 
 function formulas(source) {
   const { tree, issues } = parse(source)
@@ -180,4 +181,72 @@ test('the original price and escape misparses can be reproduced with the library
   const old = s => fromMarkdown(s, { extensions: [math()], mdastExtensions: [mathFromMarkdown()] })
   assert.equal(old('$5 和 $10').children[0].children[0].value, '5 和 ')
   assert.equal(old('$a+\\$b$').children[0].children[0].value, 'a+\\')
+})
+test('inline and display fractions have distinct layouts with an explicit depth', () => {
+  const tex = createTypesetter()
+  const small = tex('\\frac{1}{2}', false, 16)
+  const large = tex('\\frac{1}{2}', true, 16)
+  assert.ok(parseFloat(large.raw.attributes.height) > parseFloat(small.raw.attributes.height))
+  for (const { raw, unit } of [large, small]) {
+    const [, y, , h] = raw.attributes.viewBox.split(' ').map(Number)
+    const depth = -parseFloat(raw.attributes.style.split(':')[1]) * 8
+    assert.ok(Math.abs((y + h) * unit - depth) < 0.02)
+  }
+})
+test('macros apply in article order and do not leak to other articles', () => {
+  const a = createTypesetter()
+  assert.equal(a('\\newcommand{\\pair}[1]{(#1,#1)}', true, 16), null)
+  assert.ok(a('\\pair{t}', false, 16))
+  assert.throws(() => createTypesetter()('\\pair{x}', false, 16), /Undefined/)
+  assert.ok(a('\\pair{y}', false, 16))
+})
+test('extension macros and errors leave a fresh article independent', () => {
+  const first = createTypesetter()
+  assert.equal(first('\\DeclareMathOperator{\\localop}{loc}', true, 17), null)
+  assert.ok(first('\\localop(a)', false, 16))
+  assert.throws(() => first('\\frac{a}', true, 17))
+  const next = createTypesetter()
+  assert.throws(() => next('\\localop(a)', false, 16), /Undefined/)
+  assert.ok(next('\\frac{a}{b}', false, 16))
+  assert.ok(next('\\braket{a|b}+\\xlongequal{c}', false, 16))
+})
+test('undefined commands, remote packages, empty or unsupported output fail closed', () => {
+  for (const t of ['\\missing', '\\require{html}', '\\href{https://example.org}{t}', '\\frac{1}', '\\phantom{a}', '', '\\tag{A}\\tag{B}x']) {
+    assert.throws(() => createTypesetter()(t, true, 16), undefined, t)
+  }
+})
+test('stretchy bars use bounded nested viewports with deliberate clipping', () => {
+  const typeset = createTypesetter()
+  function collect(node, kind) {
+    return [...(node.kind === kind ? [node] : []), ...(node.children || []).flatMap(n => collect(n, kind))]
+  }
+  for (const tex of ['\\overline{AB}', '\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}', '\\underline{xy}']) {
+    const { raw } = typeset(tex, true, 17)
+    const nested = collect(raw, 'svg').slice(1)
+    assert.ok(nested.length > 0, tex)
+    for (const node of nested) {
+      const box = viewport(node, true)
+      assert.ok(box[2] > 0 && box[3] > 0)
+      for (const change of [{ width: '100%' }, { height: '0' }, { viewBox: '0 0 1 0' },
+        { viewBox: 'NaN 0 1 1' }, { x: '1e309' }, { y: '1000001' }, { preserveAspectRatio: 'xMidYMid slice' }]) {
+        assert.throws(() => viewport({ ...node, attributes: { ...node.attributes, ...change } }, true), /视口/)
+      }
+      assert.throws(() => viewport({ ...node, children: [{ kind: 'image' }] }, true), /视口/)
+    }
+  }
+})
+test('explicit tags use fixed-width geometry, with more ink than an untagged equation', () => {
+  const tex = createTypesetter()
+  const bare = tex('x+y', true, 17).raw
+  for (const t of ['x+y\\tag{1}', 'x+y\\tag*{A}', '\\begin{align}x&=1\\tag{A}\\\\y&=2\\tag{B}\\end{align}']) {
+    const { raw } = tex(t, true, 17)
+    const count = n => +(n.kind === 'path') + (n.children || []).reduce((a, x) => a + count(x), 0)
+    assert.ok(viewport(raw, false)[2] > viewport(bare, false)[2])
+    assert.ok(count(raw) > count(bare))
+  }
+})
+test('the TeX expansion and input size limits stop runaway equations', () => {
+  const typeset = createTypesetter()
+  assert.throws(() => typeset('a'.repeat(16001), false, 16), /过长/)
+  assert.throws(() => typeset('\\def\\loop{\\loop}\\loop', false, 16), /substitution|macro/i)
 })
