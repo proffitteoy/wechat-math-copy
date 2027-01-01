@@ -6,15 +6,19 @@
 
 WeChat Math Copy lets math writers and educators preview Markdown notes offline, render TeX formulas as PNG or SVG, and copy the result as rich text for the WeChat Official Accounts editor.
 
-[中文安装说明](#从-github-releases-手动安装) · [Installation](#installation) · [Usage](#usage)
+[中文安装说明](#从-obsidian-社区目录安装) · [Installation](#installation) · [Usage](#usage)
 
 ![同一篇合成笔记在 320 像素宽度下的两种输出，含中文行内分式、对齐的积分与求和、带括号的矩阵](docs/math-preview.png)
 
 [对齐与混排](examples/对齐与混排.md) 的本地 Chrome 渲染截图，左边为 4 倍 PNG，右边为路径 SVG。两列各宽 320 px。公众号可能改写图片和样式，粘贴后仍要复核。
 
-## 从 GitHub Releases 手动安装
+## 从 Obsidian 社区目录安装
 
-**0.1.2 需要桌面版 Obsidian 1.16.2 或更高版本。** 0.1.2 首发时尚未上架 Obsidian 社区插件目录。建议先在独立测试库中试用。
+**0.1.2 需要桌面版 Obsidian 1.16.2 或更高版本。** 建议先在独立测试库中试用。
+
+打开 [WeChat Math Copy 社区页面](https://community.obsidian.md/plugins/wechat-math-copy)，点击 **Add to Obsidian**。也可以在 Obsidian 的「设置 → 第三方插件 → 浏览」中搜索 **WeChat Math Copy**。核对作者为 `proffitteoy`，安装并启用插件。
+
+## 从 GitHub Releases 手动安装
 
 1. 打开本仓库的 [0.1.2 发行页](https://github.com/proffitteoy/wechat-math-copy/releases/tag/0.1.2)，从同一版本的 **Assets** 下载 `main.js` 和 `manifest.json`。安装只需要这两个文件，不需要源码压缩包、Node.js 或另装 MathJax。
 2. 在目标库的配置目录下创建 `plugins/wechat-math-copy/`，把两个文件直接放进去。使用默认配置目录时，文件位置如下。
@@ -100,7 +104,11 @@ $$
 
 ## Installation
 
-**WeChat Math Copy 0.1.2 requires Obsidian 1.16.2 or later on desktop.** The interface is in Chinese. To install manually in a test vault, follow these steps.
+**WeChat Math Copy 0.1.2 requires Obsidian 1.16.2 or later on desktop.** The interface is in Chinese.
+
+Open the [community listing](https://community.obsidian.md/plugins/wechat-math-copy) and select **Add to Obsidian**, or search for **WeChat Math Copy** in **Settings → Community plugins → Browse**. Check that the author is `proffitteoy`, then install and enable the plugin.
+
+### Manual installation
 
 1. Download `main.js` and `manifest.json` from the **Assets** section of [release 0.1.2](https://github.com/proffitteoy/wechat-math-copy/releases/tag/0.1.2). Both files must come from the same release. MathJax is bundled.
 2. Create `.obsidian/plugins/wechat-math-copy/` in the vault and place both files directly inside it. If your vault uses a custom configuration folder, use that folder in place of `.obsidian`.
