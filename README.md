@@ -6,7 +6,7 @@
 
 WeChat Math Copy lets math writers and educators preview Markdown notes offline, render TeX formulas as PNG or SVG, and copy the result as rich text for the WeChat Official Accounts editor.
 
-[中文安装说明](#从-github-releases-手动安装) · [Installation](#installation)
+[中文安装说明](#从-github-releases-手动安装) · [Installation](#installation) · [Usage](#usage)
 
 ![同一篇合成笔记在 320 像素宽度下的两种输出，含中文行内分式、对齐的积分与求和、带括号的矩阵](docs/math-preview.png)
 
@@ -105,6 +105,15 @@ $$
 1. Download `main.js` and `manifest.json` from the **Assets** section of [release 0.1.2](https://github.com/proffitteoy/wechat-math-copy/releases/tag/0.1.2). Both files must come from the same release. MathJax is bundled.
 2. Create `.obsidian/plugins/wechat-math-copy/` in the vault and place both files directly inside it. If your vault uses a custom configuration folder, use that folder in place of `.obsidian`.
 3. In **Settings → Community plugins**, allow community plugins if you trust the source. Reload the plugin list or restart Obsidian, then enable **WeChat Math Copy**.
+
+## Usage
+
+1. Open a note that contains math, or try the [sample note](examples/对齐与混排.md). Write inline math between single dollar signs and display math between double dollar signs.
+2. Click **Σ** in the ribbon or run **预览并复制当前笔记** (Preview and copy the current note) from the command palette. The preview captures the whole note when you open it. Reopen it after editing.
+3. Start with the default 4× PNG output. Check fractions and aligned equations at 320, 375 or 600 px. If a formula fails to render, correct the indicated line and reopen the preview to enable copying.
+4. Click **复制富文本** (Copy rich text), then paste manually into the WeChat Official Accounts editor. Check images and alignment after pasting. The editor may strip SVG or change styles. Insert ordinary Markdown images separately.
+
+The plugin processes the active note locally. It writes HTML and plain text to the system clipboard only when you click the copy button. It does not read existing clipboard contents, upload your notes or publish articles. Check the preview for private comments, links and collapsed sections before copying.
 
 ## 构建与测试
 
